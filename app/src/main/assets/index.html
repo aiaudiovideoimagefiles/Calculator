@@ -1,96 +1,53 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101827"><title>Calculator-R</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101827"><title>Calculator-R</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101827;color:#f3f6fc;font-family:Arial,sans-serif}
-header{padding:17px 16px 10px;font-size:21px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
-nav{display:flex;gap:7px;padding:8px 12px}nav button{flex:1;padding:12px 4px;border:0;border-radius:12px;background:#263449;color:#cbd5e1;font-weight:700}nav button.active{background:#4f7cff;color:white}
-main{padding:10px 12px}.screen{background:#1b293c;border-radius:16px;padding:15px;margin-bottom:12px;min-height:105px;text-align:right}
-#expr{width:100%;background:transparent;border:0;color:#a9bad1;font-size:20px;text-align:right;outline:0;caret-color:transparent;user-select:none;-webkit-user-select:none}
-#result{font-size:32px;font-weight:700;overflow-wrap:anywhere;margin-top:12px;min-height:38px}
-.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.keys button,.action{border:0;border-radius:12px;background:#263449;color:#f4f7ff;padding:15px 2px;font-size:17px;font-weight:600;min-height:52px;touch-action:manipulation}
-.keys button.fn{background:#34445d;color:#9fc0ff}.keys button.op{background:#344e83}.keys button.eq{background:#4f7cff;color:white}.keys button.danger{background:#713b4b}
-.panel{display:none}.panel.show{display:block}
-h3{margin:8px 0 12px}.history-item{background:#1b293c;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.history-item small{display:block;color:#9fb0c7;margin-top:5px}.history-item button{background:#713b4b;color:white;border:0;border-radius:8px;padding:9px}
-select,input{background:#263449;color:white;border:1px solid #42536c;border-radius:10px;padding:12px;width:100%;font-size:16px;margin:5px 0}
-.convert-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wide{width:100%;margin-top:10px;background:#4f7cff;color:white;border:0;border-radius:10px;padding:13px;font-weight:bold}
-.muted{color:#9fb0c7;font-size:13px;line-height:1.5}
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#f3f6fc;font-family:Arial}header{padding:17px;font-size:21px;font-weight:bold;display:flex;justify-content:space-between}nav,.mode{display:flex;gap:7px;padding:8px 12px}button{border:0;border-radius:12px;background:#263449;color:white;font-weight:bold;touch-action:manipulation}nav button,.mode button{flex:1;padding:12px 4px}button.active{background:#4f7cff}main{padding:10px 12px}.panel{display:none}.panel.show{display:block}.screen{background:#1b293c;border-radius:16px;padding:15px;margin-bottom:12px;text-align:right;min-height:105px}#expr{width:100%;background:transparent;border:0;color:#a9bad1;font-size:20px;text-align:right;outline:0;caret-color:transparent}#result{font-size:32px;font-weight:bold;overflow-wrap:anywhere;margin-top:12px;min-height:38px}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.keys.scientific{grid-template-columns:repeat(5,1fr);gap:7px}.keys button{padding:16px 2px;font-size:21px;min-height:62px}.simple button{font-size:26px;min-height:72px}.fn{background:#34445d;color:#9fc0ff}.op{background:#344e83}.eq{background:#4f7cff}.danger,.del{background:#713b4b}.cursor{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.cursor button{padding:10px}.muted{color:#9fb0c7;font-size:13px;line-height:1.5}h3{margin:8px 0 12px}.history-item{background:#1b293c;padding:12px;border-radius:12px;margin:8px 0;display:flex;align-items:center;gap:10px}.history-item input{width:20px;height:20px;flex:none}.history-info{flex:1;overflow-wrap:anywhere}.history-info small{display:block;color:#9fb0c7;margin-top:5px}.history-item button,.hist-actions button{padding:10px}.hist-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.hist-actions button{padding:12px}.hist-actions .del{background:#713b4b}select,input{background:#263449;color:white;border:1px solid #42536c;border-radius:10px;padding:12px;width:100%;font-size:16px;margin:5px 0}.convert-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 </style></head><body>
 <header>🧮 Calculator-R <span style="font-size:12px;color:#83a8ff">OFFLINE</span></header>
-<nav><button class="active" onclick="tab('calc',this)">Calculator</button><button onclick="tab('history',this)">History</button><button onclick="tab('convert',this)">Converter</button></nav>
-<main>
+<nav><button class="active" onclick="tab('calc',this)">Calculator</button><button onclick="tab('history',this)">History</button><button onclick="tab('convert',this)">Converter</button></nav><main>
 <section id="calc" class="panel show">
-<div class="screen"><input id="expr" placeholder="0" autocomplete="off" readonly inputmode="none" aria-label="Calculation display"><div id="result">0</div></div>
-<div style="display:flex;justify-content:space-between;margin:0 2px 9px"><span class="muted">Angle: <b id="angleLabel">DEG</b></span><button class="action" style="padding:6px 12px;min-height:0" onclick="toggleAngle()">DEG / RAD</button></div>
-<div class="keys">
+<div class="mode"><button id="simpleBtn" class="active" onclick="mode('simple')">Simple Calculator</button><button id="sciBtn" onclick="mode('sci')">Scientific Calculator</button></div>
+<div class="screen"><input id="expr" placeholder="0" readonly inputmode="none"><div id="result">0</div></div>
+<div class="cursor"><button onclick="move(-1)">◀ Left</button><button onclick="move(1)">Right ▶</button><button onclick="delForward()">DEL</button></div>
+<div id="simpleKeys" class="keys simple">
+<button class="danger" onclick="clearCalc()">AC</button><button onclick="put('(')">( )</button><button class="danger" onclick="backspace()">⌫</button><button class="op" onclick="put('/')">÷</button>
+<button onclick="put('7')">7</button><button onclick="put('8')">8</button><button onclick="put('9')">9</button><button class="op" onclick="put('*')">×</button>
+<button onclick="put('4')">4</button><button onclick="put('5')">5</button><button onclick="put('6')">6</button><button class="op" onclick="put('-')">−</button>
+<button onclick="put('1')">1</button><button onclick="put('2')">2</button><button onclick="put('3')">3</button><button class="op" onclick="put('+')">+</button>
+<button style="grid-column:span 2" onclick="put('0')">0</button><button onclick="put('.')">.</button><button class="eq" onclick="calculate()">=</button></div>
+<div id="sciKeys" class="keys scientific" style="display:none">
 <button class="fn" onclick="put('sin(')">sin</button><button class="fn" onclick="put('cos(')">cos</button><button class="fn" onclick="put('tan(')">tan</button><button class="fn" onclick="put('log(')">log</button><button class="fn" onclick="put('ln(')">ln</button>
 <button class="fn" onclick="put('asin(')">sin⁻¹</button><button class="fn" onclick="put('acos(')">cos⁻¹</button><button class="fn" onclick="put('atan(')">tan⁻¹</button><button class="fn" onclick="put('sqrt(')">√</button><button class="fn" onclick="put('^')">xʸ</button>
-<button onclick="put('(')">(</button><button onclick="put(')')">)</button><button onclick="put('π')">π</button><button onclick="put('e')">e</button><button class="fn" onclick="put('!')">x!</button>
+<button onclick="put('(')">(</button><button onclick="put(')')">)</button><button onclick="put('π')">π</button><button onclick="put('e')">e</button><button onclick="put('!')">x!</button>
 <button onclick="put('7')">7</button><button onclick="put('8')">8</button><button onclick="put('9')">9</button><button class="op" onclick="put('/')">÷</button><button class="danger" onclick="backspace()">⌫</button>
 <button onclick="put('4')">4</button><button onclick="put('5')">5</button><button onclick="put('6')">6</button><button class="op" onclick="put('*')">×</button><button class="danger" onclick="clearCalc()">AC</button>
 <button onclick="put('1')">1</button><button onclick="put('2')">2</button><button onclick="put('3')">3</button><button class="op" onclick="put('-')">−</button><button class="op" onclick="put('+')">+</button>
-<button onclick="put('0')" style="grid-column:span 2">0</button><button onclick="put('.')">.</button><button class="op" onclick="put('%')">%</button><button class="eq" onclick="calculate()">=</button>
-</div><p class="muted">Calculations are saved only on this device. Use History to reuse or delete saved results.</p>
-</section>
-<section id="history" class="panel"><h3>Calculation History</h3><button class="action" onclick="clearHistory()" style="width:100%;background:#713b4b">Delete All History</button><div id="historyList"></div></section>
-<section id="convert" class="panel"><h3>Unit Converter</h3>
-<select id="category" onchange="loadUnits()"><option>Length</option><option>Weight</option><option>Temperature</option><option>Area</option><option>Volume</option><option>Speed</option><option>Time</option><option>Data</option><option>Energy</option><option>Pressure</option></select>
-<input id="fromValue" type="number" value="1" oninput="convert()">
-<div class="convert-grid"><select id="fromUnit" onchange="convert()"></select><select id="toUnit" onchange="convert()"></select></div>
-<div class="screen" style="margin-top:10px"><div class="muted">Converted result</div><div id="converted" style="font-size:26px;font-weight:bold">—</div></div>
-<p class="muted">Offline conversions use fixed unit definitions. Currency exchange is not included because live rates require internet.</p>
-</section></main>
+<button onclick="put('0')">0</button><button onclick="put('.')">.</button><button class="op" onclick="put('%')">%</button><button class="eq" onclick="calculate()">=</button><button onclick="toggleAngle()">DEG/RAD</button></div>
+<p class="muted">Left/Right moves cursor. ⌫ deletes before cursor; DEL deletes after cursor.</p></section>
+<section id="history" class="panel"><h3>Calculation History</h3><div class="hist-actions"><button onclick="selectAll()">Select All</button><button onclick="unselectAll()">Unselect All</button><button class="del" onclick="deleteSelected()">Delete Selected</button><button class="del" onclick="clearHistory()">Delete All History</button></div><div id="historyList"></div></section>
+<section id="convert" class="panel"><h3>Unit Converter</h3><select id="category" onchange="loadUnits()"><option>Length</option><option>Weight</option><option>Temperature</option><option>Area</option><option>Volume</option><option>Speed</option><option>Time</option><option>Data</option><option>Energy</option><option>Pressure</option></select><input id="fromValue" type="number" value="1" oninput="convert()"><div class="convert-grid"><select id="fromUnit" onchange="convert()"></select><select id="toUnit" onchange="convert()"></select></div><div class="screen"><div class="muted">Converted result</div><div id="converted" style="font-size:26px;font-weight:bold">—</div></div><p class="muted">Offline unit conversions. Currency rates are not included.</p></section></main>
 <script>
-const $=id=>document.getElementById(id);let rad=false;
-function tab(id,b){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('show'));$(id).classList.add('show');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(id==='history')renderHistory();if(id==='convert')convert();}
-function put(s){let e=$('expr'),a=e.value.length;e.value=e.value+s}
-function backspace(){let e=$('expr');e.value=e.value.slice(0,-1)}
-function clearCalc(){$('expr').value='';$('result').textContent='0'}
-function toggleAngle(){rad=!rad;$('angleLabel').textContent=rad?'RAD':'DEG'}
-function fact(n){if(n<0||n>170||Math.floor(n)!==n)throw Error('Factorial needs a whole number 0–170');let r=1;for(let i=2;i<=n;i++)r*=i;return r}
-function evaluate(src){
- let s=src.replace(/×/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/−/g,'-').replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
- let tokens=s.match(/(?:\d+(?:\.\d*)?|\.\d+)|[A-Za-z]+|[()+\-*/^!,]/g);if(!tokens||tokens.join('')!==s.replace(/\s/g,''))throw Error('Invalid expression');
- let i=0;const peek=()=>tokens[i],eat=()=>tokens[i++];
- function primary(){let t=eat();if(t===undefined)throw Error('Incomplete expression');
-  if(t==='+')return unary();if(t==='-')return -unary();
-  if(t==='('){let v=expr();if(eat()!==')')throw Error('Missing )');return v}
-  if(!isNaN(Number(t)))return Number(t);
-  if(t==='pi')return Math.PI;if(t==='e')return Math.E;
-  if(['sin','cos','tan','asin','acos','atan','sqrt','log','ln','abs'].includes(t)){if(eat()!=='(')throw Error('Use function(...)');let x=expr();if(eat()!==')')throw Error('Missing )');let z=rad?x:x*Math.PI/180;
-   if(t==='sin')return Math.sin(z);if(t==='cos')return Math.cos(z);if(t==='tan')return Math.tan(z);
-   if(t==='asin')return rad?Math.asin(x):Math.asin(x)*180/Math.PI;if(t==='acos')return rad?Math.acos(x):Math.acos(x)*180/Math.PI;if(t==='atan')return rad?Math.atan(x):Math.atan(x)*180/Math.PI;
-   if(t==='sqrt')return Math.sqrt(x);if(t==='log')return Math.log10(x);if(t==='ln')return Math.log(x);return Math.abs(x)}
-  throw Error('Unknown value: '+t)}
- function unary(){let v=primary();while(peek()==='!'){eat();v=fact(v)}return v}
- function power(){let a=unary();if(peek()==='^'){eat();return Math.pow(a,power())}return a}
- function term(){let v=power();while(peek()==='*'||peek()==='/'){let op=eat(),r=power();v=op==='*'?v*r:v/r}return v}
- function expr(){let v=term();while(peek()==='+'||peek()==='-'){let op=eat(),r=term();v=op==='+'?v+r:v-r}return v}
- let out=expr();if(i!==tokens.length)throw Error('Check expression');if(!Number.isFinite(out))throw Error('Math error');return out;
-}
-function calculate(){try{let ex=$('expr').value.trim();if(!ex)return;let v=evaluate(ex);let ans=Number(v.toPrecision(12)).toString();$('result').textContent=ans;let h=JSON.parse(localStorage.getItem('calcHistory')||'[]');h.unshift({ex,ans,at:new Date().toLocaleString()});localStorage.setItem('calcHistory',JSON.stringify(h.slice(0,500)));}catch(e){$('result').textContent=e.message}}
-function renderHistory(){let h=JSON.parse(localStorage.getItem('calcHistory')||'[]');$('historyList').innerHTML='';if(!h.length){$('historyList').innerHTML='<p class="muted">No saved calculations yet.</p>';return}
- h.forEach((x,i)=>{let d=document.createElement('div');d.className='history-item';let info=document.createElement('div');info.style.flex='1';info.innerHTML='<b></b><small></small>';info.querySelector('b').textContent=x.ex+' = '+x.ans;info.querySelector('small').textContent=x.at;info.onclick=()=>{$('expr').value=x.ex;$('result').textContent=x.ans;tab('calc',document.querySelector('nav button'))};let del=document.createElement('button');del.textContent='Delete';del.onclick=()=>{let a=JSON.parse(localStorage.getItem('calcHistory')||'[]');a.splice(i,1);localStorage.setItem('calcHistory',JSON.stringify(a));renderHistory()};d.append(info,del);$('historyList').append(d)})}
-function clearHistory(){if(confirm('Delete all saved calculations?')){localStorage.removeItem('calcHistory');renderHistory()}}
-const units={
- Length:{Meter:1,Kilometer:1000,Centimeter:.01,Millimeter:.001,Mile:1609.344,Yard:.9144,Foot:.3048,Inch:.0254},
- Weight:{Kilogram:1,Gram:.001,Milligram:.000001,Tonne:1000,Pound:.45359237,Ounce:.0283495},
- Area:{'Square meter':1,'Square kilometer':1e6,Hectare:10000,Acre:4046.8564,'Square foot':.092903,'Square mile':2589988.11},
- Volume:{Liter:1,Milliliter:.001,'Cubic meter':1000,'US gallon':3.78541,'US cup':.236588},
- Speed:{'Meter/second':1,'Kilometer/hour':.2777778,'Mile/hour':.44704,Knot:.514444},
- Time:{Second:1,Minute:60,Hour:3600,Day:86400,Week:604800},
- Data:{Byte:1,KB:1024,MB:1048576,GB:1073741824,TB:1099511627776},
- Energy:{Joule:1,Kilojoule:1000,Calorie:4.184,Kilocalorie:4184,'Watt hour':3600,'Kilowatt hour':3600000},
- Pressure:{Pascal:1,Kilopascal:1000,Bar:100000,Atmosphere:101325,PSI:6894.757},
- Temperature:{Celsius:'c',Fahrenheit:'f',Kelvin:'k'}
-};
-function loadUnits(){let c=$('category').value,u=Object.keys(units[c]);$('fromUnit').innerHTML='';$('toUnit').innerHTML='';u.forEach((x,i)=>{let a=new Option(x,x),b=new Option(x,x);$('fromUnit').add(a);$('toUnit').add(b)});if(u.length>1)$('toUnit').selectedIndex=1;convert()}
-function convert(){let c=$('category').value,from=$('fromUnit').value,to=$('toUnit').value,v=Number($('fromValue').value);if(!from||!to||!Number.isFinite(v))return;let out;
- if(c==='Temperature'){let k=from==='Celsius'?v+273.15:from==='Fahrenheit'?(v-32)*5/9+273.15:v;out=to==='Celsius'?k-273.15:to==='Fahrenheit'?(k-273.15)*9/5+32:k}
- else out=v*units[c][from]/units[c][to];
- $('converted').textContent=Number(out.toPrecision(10)).toString()+' '+to;
-}
+const $=id=>document.getElementById(id);let cursor=0,rad=false;
+function mode(m){let s=m==='simple';$('simpleKeys').style.display=s?'grid':'none';$('sciKeys').style.display=s?'none':'grid';$('simpleBtn').classList.toggle('active',s);$('sciBtn').classList.toggle('active',!s)}
+function tab(id,b){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('show'));$(id).classList.add('show');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(id==='history')renderHistory();if(id==='convert')convert()}
+function put(s){let e=$('expr'),v=e.value;e.value=v.slice(0,cursor)+s+v.slice(cursor);cursor+=s.length}
+function move(n){cursor=Math.max(0,Math.min($('expr').value.length,cursor+n))}
+function backspace(){let e=$('expr'),v=e.value;if(cursor>0){e.value=v.slice(0,cursor-1)+v.slice(cursor);cursor--}}
+function delForward(){let e=$('expr'),v=e.value;if(cursor<v.length)e.value=v.slice(0,cursor)+v.slice(cursor+1)}
+function clearCalc(){$('expr').value='';cursor=0;$('result').textContent='0'}
+function toggleAngle(){rad=!rad}
+function factorial(n){if(n<0||n>170||n%1)throw Error('Invalid factorial');let r=1;for(let i=2;i<=n;i++)r*=i;return r}
+function evaluate(src){let s=src.replace(/π/g,'pi').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');let t=s.match(/(?:\d+(?:\.\d*)?|\.\d+)|[A-Za-z]+|[()+\-*/^!,]/g);if(!t||t.join('')!==s.replace(/\s/g,''))throw Error('Invalid expression');let i=0,p=()=>t[i],eat=()=>t[i++];
+function primary(){let a=eat();if(a===undefined)throw Error('Incomplete');if(a==='+')return unary();if(a==='-')return -unary();if(a==='('){let v=expr();if(eat()!==')')throw Error('Missing )');return v}if(!isNaN(Number(a)))return Number(a);if(a==='pi')return Math.PI;if(a==='e')return Math.E;if(['sin','cos','tan','asin','acos','atan','sqrt','log','ln'].includes(a)){if(eat()!=='(')throw Error('Use function(...)');let x=expr();if(eat()!==')')throw Error('Missing )');let z=rad?x:x*Math.PI/180;if(a==='sin')return Math.sin(z);if(a==='cos')return Math.cos(z);if(a==='tan')return Math.tan(z);if(a==='asin')return rad?Math.asin(x):Math.asin(x)*180/Math.PI;if(a==='acos')return rad?Math.acos(x):Math.acos(x)*180/Math.PI;if(a==='atan')return rad?Math.atan(x):Math.atan(x)*180/Math.PI;if(a==='sqrt')return Math.sqrt(x);if(a==='log')return Math.log10(x);return Math.log(x)}throw Error('Unknown value')}
+function unary(){let v=primary();while(p()==='!'){eat();v=factorial(v)}return v}function power(){let v=unary();if(p()==='^'){eat();return Math.pow(v,power())}return v}function term(){let v=power();while(p()==='*'||p()==='/'){let o=eat(),r=power();v=o==='*'?v*r:v/r}return v}function expr(){let v=term();while(p()==='+'||p()==='-'){let o=eat(),r=term();v=o==='+'?v+r:v-r}return v}let v=expr();if(i!==t.length||!Number.isFinite(v))throw Error('Check expression');return v}
+function calculate(){try{let ex=$('expr').value.trim();if(!ex)return;let ans=Number(evaluate(ex).toPrecision(12)).toString();$('result').textContent=ans;let h=history();h.unshift({ex,ans,at:new Date().toLocaleString()});localStorage.setItem('calcHistory',JSON.stringify(h.slice(0,500)))}catch(e){$('result').textContent=e.message}}
+function history(){try{return JSON.parse(localStorage.getItem('calcHistory')||'[]')}catch(e){return []}}
+function renderHistory(){let h=history(),box=$('historyList');box.innerHTML='';if(!h.length){box.innerHTML='<p class="muted">No saved calculations yet.</p>';return}h.forEach((x,i)=>{let row=document.createElement('div');row.className='history-item';let cb=document.createElement('input');cb.type='checkbox';cb.className='hcheck';cb.dataset.i=i;let info=document.createElement('div');info.className='history-info';let b=document.createElement('b');b.textContent=x.ex+' = '+x.ans;let sm=document.createElement('small');sm.textContent=x.at||'';info.append(b,sm);info.onclick=()=>{$('expr').value=x.ex;cursor=x.ex.length;$('result').textContent=x.ans;tab('calc',document.querySelector('nav button'))};let del=document.createElement('button');del.className='del';del.textContent='Delete';del.onclick=()=>{let a=history();a.splice(i,1);localStorage.setItem('calcHistory',JSON.stringify(a));renderHistory()};row.append(cb,info,del);box.append(row)})}
+function selectAll(){document.querySelectorAll('.hcheck').forEach(x=>x.checked=true)}function unselectAll(){document.querySelectorAll('.hcheck').forEach(x=>x.checked=false)}
+function deleteSelected(){let ids=[...document.querySelectorAll('.hcheck:checked')].map(x=>+x.dataset.i);if(!ids.length)return;let h=history().filter((x,i)=>!ids.includes(i));localStorage.setItem('calcHistory',JSON.stringify(h));renderHistory()}
+function clearHistory(){localStorage.removeItem('calcHistory');renderHistory()}
+const units={Length:{Meter:1,Kilometer:1000,Centimeter:.01,Millimeter:.001,Mile:1609.344,Yard:.9144,Foot:.3048,Inch:.0254},Weight:{Kilogram:1,Gram:.001,Milligram:.000001,Tonne:1000,Pound:.45359237,Ounce:.0283495},Area:{'Square meter':1,'Square kilometer':1e6,Hectare:10000,Acre:4046.8564,'Square foot':.092903,'Square mile':2589988.11},Volume:{Liter:1,Milliliter:.001,'Cubic meter':1000,'US gallon':3.78541,'US cup':.236588},Speed:{'Meter/second':1,'Kilometer/hour':.2777778,'Mile/hour':.44704,Knot:.514444},Time:{Second:1,Minute:60,Hour:3600,Day:86400,Week:604800},Data:{Byte:1,KB:1024,MB:1048576,GB:1073741824,TB:1099511627776},Energy:{Joule:1,Kilojoule:1000,Calorie:4.184,Kilocalorie:4184,'Watt hour':3600,'Kilowatt hour':3600000},Pressure:{Pascal:1,Kilopascal:1000,Bar:100000,Atmosphere:101325,PSI:6894.757},Temperature:{Celsius:'c',Fahrenheit:'f',Kelvin:'k'}};
+function loadUnits(){let u=Object.keys(units[$('category').value]);$('fromUnit').innerHTML='';$('toUnit').innerHTML='';u.forEach(x=>{$('fromUnit').add(new Option(x,x));$('toUnit').add(new Option(x,x))});if(u.length>1)$('toUnit').selectedIndex=1;convert()}
+function convert(){let c=$('category').value,f=$('fromUnit').value,t=$('toUnit').value,v=Number($('fromValue').value);if(!f||!t||!Number.isFinite(v))return;let o;if(c==='Temperature'){let k=f==='Celsius'?v+273.15:f==='Fahrenheit'?(v-32)*5/9+273.15:v;o=t==='Celsius'?k-273.15:t==='Fahrenheit'?(k-273.15)*9/5+32:k}else o=v*units[c][f]/units[c][t];$('converted').textContent=Number(o.toPrecision(10)).toString()+' '+t}
 loadUnits();
 </script></body></html>
