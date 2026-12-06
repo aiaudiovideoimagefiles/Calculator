@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:label="Smart Scientific Calculator"
+        android:label="Calculator-R"
         android:usesCleartextTraffic="false"
         android:allowBackup="false"
         android:supportsRtl="true">
