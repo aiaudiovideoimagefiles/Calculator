@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101827"><title>Smart Scientific Calculator</title>
+<meta name="theme-color" content="#101827"><title>Calculator-R</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101827;color:#f3f6fc;font-family:Arial,sans-serif}
 header{padding:17px 16px 10px;font-size:21px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
 nav{display:flex;gap:7px;padding:8px 12px}nav button{flex:1;padding:12px 4px;border:0;border-radius:12px;background:#263449;color:#cbd5e1;font-weight:700}nav button.active{background:#4f7cff;color:white}
 main{padding:10px 12px}.screen{background:#1b293c;border-radius:16px;padding:15px;margin-bottom:12px;min-height:105px;text-align:right}
-#expr{width:100%;background:transparent;border:0;color:#a9bad1;font-size:20px;text-align:right;outline:0}
+#expr{width:100%;background:transparent;border:0;color:#a9bad1;font-size:20px;text-align:right;outline:0;caret-color:transparent;user-select:none;-webkit-user-select:none}
 #result{font-size:32px;font-weight:700;overflow-wrap:anywhere;margin-top:12px;min-height:38px}
 .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.keys button,.action{border:0;border-radius:12px;background:#263449;color:#f4f7ff;padding:15px 2px;font-size:17px;font-weight:600;min-height:52px}
+.keys button,.action{border:0;border-radius:12px;background:#263449;color:#f4f7ff;padding:15px 2px;font-size:17px;font-weight:600;min-height:52px;touch-action:manipulation}
 .keys button.fn{background:#34445d;color:#9fc0ff}.keys button.op{background:#344e83}.keys button.eq{background:#4f7cff;color:white}.keys button.danger{background:#713b4b}
 .panel{display:none}.panel.show{display:block}
 h3{margin:8px 0 12px}.history-item{background:#1b293c;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
@@ -18,11 +18,11 @@ select,input{background:#263449;color:white;border:1px solid #42536c;border-radi
 .convert-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wide{width:100%;margin-top:10px;background:#4f7cff;color:white;border:0;border-radius:10px;padding:13px;font-weight:bold}
 .muted{color:#9fb0c7;font-size:13px;line-height:1.5}
 </style></head><body>
-<header>🧮 Smart Scientific <span style="font-size:12px;color:#83a8ff">OFFLINE</span></header>
+<header>🧮 Calculator-R <span style="font-size:12px;color:#83a8ff">OFFLINE</span></header>
 <nav><button class="active" onclick="tab('calc',this)">Calculator</button><button onclick="tab('history',this)">History</button><button onclick="tab('convert',this)">Converter</button></nav>
 <main>
 <section id="calc" class="panel show">
-<div class="screen"><input id="expr" placeholder="0" autocomplete="off"><div id="result">0</div></div>
+<div class="screen"><input id="expr" placeholder="0" autocomplete="off" readonly inputmode="none" aria-label="Calculation display"><div id="result">0</div></div>
 <div style="display:flex;justify-content:space-between;margin:0 2px 9px"><span class="muted">Angle: <b id="angleLabel">DEG</b></span><button class="action" style="padding:6px 12px;min-height:0" onclick="toggleAngle()">DEG / RAD</button></div>
 <div class="keys">
 <button class="fn" onclick="put('sin(')">sin</button><button class="fn" onclick="put('cos(')">cos</button><button class="fn" onclick="put('tan(')">tan</button><button class="fn" onclick="put('log(')">log</button><button class="fn" onclick="put('ln(')">ln</button>
@@ -45,8 +45,8 @@ select,input{background:#263449;color:white;border:1px solid #42536c;border-radi
 <script>
 const $=id=>document.getElementById(id);let rad=false;
 function tab(id,b){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('show'));$(id).classList.add('show');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(id==='history')renderHistory();if(id==='convert')convert();}
-function put(s){let e=$('expr');let a=e.selectionStart??e.value.length,b=e.selectionEnd??e.value.length;e.value=e.value.slice(0,a)+s+e.value.slice(b);e.focus();e.setSelectionRange(a+s.length,a+s.length)}
-function backspace(){let e=$('expr'),p=e.selectionStart??e.value.length;if(p>0){e.value=e.value.slice(0,p-1)+e.value.slice(e.selectionEnd);e.setSelectionRange(p-1,p-1)}}
+function put(s){let e=$('expr'),a=e.value.length;e.value=e.value+s}
+function backspace(){let e=$('expr');e.value=e.value.slice(0,-1)}
 function clearCalc(){$('expr').value='';$('result').textContent='0'}
 function toggleAngle(){rad=!rad;$('angleLabel').textContent=rad?'RAD':'DEG'}
 function fact(n){if(n<0||n>170||Math.floor(n)!==n)throw Error('Factorial needs a whole number 0–170');let r=1;for(let i=2;i<=n;i++)r*=i;return r}
@@ -71,21 +71,20 @@ function evaluate(src){
  let out=expr();if(i!==tokens.length)throw Error('Check expression');if(!Number.isFinite(out))throw Error('Math error');return out;
 }
 function calculate(){try{let ex=$('expr').value.trim();if(!ex)return;let v=evaluate(ex);let ans=Number(v.toPrecision(12)).toString();$('result').textContent=ans;let h=JSON.parse(localStorage.getItem('calcHistory')||'[]');h.unshift({ex,ans,at:new Date().toLocaleString()});localStorage.setItem('calcHistory',JSON.stringify(h.slice(0,500)));}catch(e){$('result').textContent=e.message}}
-$('expr').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();calculate()}});
 function renderHistory(){let h=JSON.parse(localStorage.getItem('calcHistory')||'[]');$('historyList').innerHTML='';if(!h.length){$('historyList').innerHTML='<p class="muted">No saved calculations yet.</p>';return}
  h.forEach((x,i)=>{let d=document.createElement('div');d.className='history-item';let info=document.createElement('div');info.style.flex='1';info.innerHTML='<b></b><small></small>';info.querySelector('b').textContent=x.ex+' = '+x.ans;info.querySelector('small').textContent=x.at;info.onclick=()=>{$('expr').value=x.ex;$('result').textContent=x.ans;tab('calc',document.querySelector('nav button'))};let del=document.createElement('button');del.textContent='Delete';del.onclick=()=>{let a=JSON.parse(localStorage.getItem('calcHistory')||'[]');a.splice(i,1);localStorage.setItem('calcHistory',JSON.stringify(a));renderHistory()};d.append(info,del);$('historyList').append(d)})}
 function clearHistory(){if(confirm('Delete all saved calculations?')){localStorage.removeItem('calcHistory');renderHistory()}}
 const units={
-Length:{Meter:1,Kilometer:1000,Centimeter:.01,Millimeter:.001,Mile:1609.344,Yard:.9144,Foot:.3048,Inch:.0254},
-Weight:{Kilogram:1,Gram:.001,Milligram:.000001,Tonne:1000,Pound:.45359237,Ounce:.0283495},
-Area:{'Square meter':1,'Square kilometer':1e6,Hectare:10000,Acre:4046.8564,'Square foot':.092903,'Square mile':2589988.11},
-Volume:{Liter:1,Milliliter:.001,'Cubic meter':1000,'US gallon':3.78541,'US cup':.236588},
-Speed:{'Meter/second':1,'Kilometer/hour':.2777778,'Mile/hour':.44704,Knot:.514444},
-Time:{Second:1,Minute:60,Hour:3600,Day:86400,Week:604800},
-Data:{Byte:1,KB:1024,MB:1048576,GB:1073741824,TB:1099511627776},
-Energy:{Joule:1,Kilojoule:1000,Calorie:4.184,Kilocalorie:4184,'Watt hour':3600,'Kilowatt hour':3600000},
-Pressure:{Pascal:1,Kilopascal:1000,Bar:100000,Atmosphere:101325,PSI:6894.757},
-Temperature:{Celsius:'c',Fahrenheit:'f',Kelvin:'k'}
+ Length:{Meter:1,Kilometer:1000,Centimeter:.01,Millimeter:.001,Mile:1609.344,Yard:.9144,Foot:.3048,Inch:.0254},
+ Weight:{Kilogram:1,Gram:.001,Milligram:.000001,Tonne:1000,Pound:.45359237,Ounce:.0283495},
+ Area:{'Square meter':1,'Square kilometer':1e6,Hectare:10000,Acre:4046.8564,'Square foot':.092903,'Square mile':2589988.11},
+ Volume:{Liter:1,Milliliter:.001,'Cubic meter':1000,'US gallon':3.78541,'US cup':.236588},
+ Speed:{'Meter/second':1,'Kilometer/hour':.2777778,'Mile/hour':.44704,Knot:.514444},
+ Time:{Second:1,Minute:60,Hour:3600,Day:86400,Week:604800},
+ Data:{Byte:1,KB:1024,MB:1048576,GB:1073741824,TB:1099511627776},
+ Energy:{Joule:1,Kilojoule:1000,Calorie:4.184,Kilocalorie:4184,'Watt hour':3600,'Kilowatt hour':3600000},
+ Pressure:{Pascal:1,Kilopascal:1000,Bar:100000,Atmosphere:101325,PSI:6894.757},
+ Temperature:{Celsius:'c',Fahrenheit:'f',Kelvin:'k'}
 };
 function loadUnits(){let c=$('category').value,u=Object.keys(units[c]);$('fromUnit').innerHTML='';$('toUnit').innerHTML='';u.forEach((x,i)=>{let a=new Option(x,x),b=new Option(x,x);$('fromUnit').add(a);$('toUnit').add(b)});if(u.length>1)$('toUnit').selectedIndex=1;convert()}
 function convert(){let c=$('category').value,from=$('fromUnit').value,to=$('toUnit').value,v=Number($('fromValue').value);if(!from||!to||!Number.isFinite(v))return;let out;
