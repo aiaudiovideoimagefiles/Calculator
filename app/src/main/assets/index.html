@@ -131,7 +131,17 @@ function calculate(source){
  function add(){let v=mul();while(peek()==='+'||peek()==='-'){let op=take(),b=mul();v=op==='+'?v+b:v-b}return v}
  let v=add();if(i<ts.length)throw Error('Incomplete');if(!Number.isFinite(v))throw Error('Math error');return v
 }
-function update(){const s=getText().trim();if(!s){resultEl.textContent='0';statusEl.textContent='';return}try{const v=calculate(s);resultEl.textContent=Number(v.toPrecision(12)).toLocaleString('en-US',{maximumFractionDigits:10});statusEl.textContent='';lastAnswer=v}catch(e){const partial=s.replace(/[+*/^]+$/,'').replace(/-$/,'');if(partial&&partial!==s){try{const v=calculate(partial);resultEl.textContent=Number(v.toPrecision(12)).toLocaleString('en-US',{maximumFractionDigits:10});statusEl.textContent='';lastAnswer=v;return}catch(_){}}resultEl.textContent='—';statusEl.textContent=e.message==='Incomplete'?'Continue typing':e.message==='Invalid expression'?'Check expression':''}}
+function exactIntegerResult(source){
+ try{
+  const ts=tokenize(source); if(!ts.length||!ts.every(t=>/^\d+$/.test(t)||['+','-','*','/','(',')'].includes(t)))return null;
+  let i=0; const peek=()=>ts[i],take=()=>ts[i++];
+  function atom(){const t=take();if(t==='+')return atom();if(t==='-')return -atom();if(t==='('){const v=add();if(take()!==')')throw 0;return v}if(/^\d+$/.test(t||''))return BigInt(t);throw 0}
+  function mul(){let v=atom();while(peek()==='*'||peek()==='/'){const op=take(),b=atom();if(op==='*')v*=b;else{if(b===0n||v%b!==0n)throw 0;v/=b}}return v}
+  function add(){let v=mul();while(peek()==='+'||peek()==='-'){const op=take(),b=mul();v=op==='+'?v+b:v-b}return v}
+  const v=add();if(i!==ts.length)return null;return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
+ }catch(_){return null}
+}
+function update(){const s=getText().trim();if(!s){resultEl.textContent='0';statusEl.textContent='';return}try{const v=calculate(s);resultEl.textContent=exactIntegerResult(s)??v.toLocaleString('en-US',{maximumFractionDigits:10});statusEl.textContent='';lastAnswer=v}catch(e){const partial=s.replace(/[+*/^]+$/,'').replace(/-$/,'');if(partial&&partial!==s){try{const v=calculate(partial);resultEl.textContent=exactIntegerResult(partial)??v.toLocaleString('en-US',{maximumFractionDigits:10});statusEl.textContent='';lastAnswer=v;return}catch(_){}}resultEl.textContent='—';statusEl.textContent=e.message==='Incomplete'?'Continue typing':e.message==='Invalid expression'?'Check expression':''}}
 exprEl.addEventListener('input',()=>{const p=caretOffset();const t=getText().replace(/[\n\r]/g,'');exprEl.textContent=t;setCaret(Math.min(p,t.length));keepCaretVisible();update()});
 exprEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveResult()}if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();if(e.key==='Backspace')removeBefore();else removeAfter()}});
 exprEl.addEventListener('click',()=>setTimeout(update,0));
